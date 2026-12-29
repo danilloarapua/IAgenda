@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7257E8">
+  <meta name="description" content="Sua agenda inteligente para organizar a rotina.">
+  <title>IAgenda</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon">IA</div><span>IAgenda</span></div>
+    <button type="button" class="month-arrow" id="theme-toggle" aria-label="Alternar tema"></button>
+  </header>
+
+  <main class="container">
+    <p class="muted today" id="today-date"></p>
+
+    <div id="home-view">
+      <div class="section-heading"><button type="button" class="month-arrow" id="prev-week" aria-label="Semana anterior">‹</button><span class="week-label" id="week-label"></span><button type="button" class="month-arrow" id="next-week" aria-label="Próxima semana">›</button></div>
+      <div class="week-days" id="week-days"></div>
+      <section class="progress-section">
+        <div class="section-heading"><h2 id="selected-day-title"></h2><span id="progress-percent"></span></div>
+        <div class="progress-track"><div id="progress-bar"></div></div>
+        <p class="muted small" id="progress-text"></p>
+      </section>
+      <input id="search" class="control" type="search" placeholder="Buscar atividades" aria-label="Buscar atividades">
+      <div class="filters">
+        <button type="button" class="chip active" data-status="all">Todas</button>
+        <button type="button" class="chip" data-status="open">Pendentes</button>
+        <button type="button" class="chip" data-status="done">Feitas</button>
+        <select id="filter-category" class="chip" aria-label="Categoria"><option value="">Categorias</option><option>Estudo</option><option>Trabalho</option><option>Prova</option><option>Pessoal</option><option>Outro</option></select>
+      </div>
+      <div id="task-list"></div>
+    </div>
+
+    <section id="pending-view" hidden>
+      <div class="section-heading"><h2>Pendentes</h2><span class="muted" id="pending-count"></span></div>
+      <div id="pending-list"></div>
+    </section>
+
+    <section id="calendar-view" class="calendar-view" hidden>
+      <div class="month-controls">
+        <button type="button" class="month-arrow" id="prev-month" aria-label="Mês anterior">‹</button>
+        <h2 id="month-title"></h2>
+        <button type="button" class="month-arrow" id="next-month" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+        <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+      </div>
+      <div class="calendar-grid" id="calendar-days"></div>
+      <div class="calendar-legend"><span class="legend-dot"></span> Dia com atividade</div>
+      <section class="calendar-day-tasks">
+        <div class="section-heading"><div><h2 id="calendar-selected-title">Atividades do dia</h2><p class="muted small">Tarefas da data selecionada</p></div></div>
+        <div id="calendar-task-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button class="nav-item active" data-view="home"><span>⌂</span><small>Início</small></button>
+    <button class="nav-item" data-view="calendar"><span>▦</span><small>Agenda</small></button>
+      <button class="nav-item" data-view="pending"><span>☑</span><small>Pendentes</small></button>
+  </nav>
+  <button type="button" class="fab" id="open-form" aria-label="Adicionar atividade">+</button>
+
+  <div class="modal" id="task-modal">
+    <form class="modal-content" id="task-form">
+      <div class="modal-heading"><h2 id="modal-title">Nova atividade</h2><button type="button" id="close-form" class="close-button" aria-label="Fechar">✕</button></div>
+      <label for="task-title">Nome da atividade</label>
+      <input id="task-title" type="text" placeholder="Ex.: Estudar para química" required maxlength="80">
+      <label for="task-date">Data</label>
+      <input id="task-date" type="date" required>
+      <div class="time-fields">
+        <div><label for="task-start">Horário de início <span>(opcional)</span></label><input id="task-start" type="time"></div>
+        <div><label for="task-end">Horário de término <span>(opcional)</span></label><input id="task-end" type="time"></div>
+      </div>
+      <p class="field-hint">Você pode preencher os dois horários, apenas um ou deixar ambos vazios.</p>
+      <label for="task-category">Categoria</label>
+      <select id="task-category"><option value="Estudo">Estudo</option><option value="Trabalho">Trabalho</option><option value="Prova">Prova</option><option value="Pessoal">Pessoal</option><option value="Outro">Outro</option></select>
+      <label for="task-priority">Prioridade</label>
+      <select id="task-priority"><option value="Normal">Normal</option><option value="Alta">Alta</option><option value="Urgente">Urgente</option></select>
+      <label for="task-reminder">Lembrete</label>
+      <select id="task-reminder">
+        <option value="none">Sem lembrete</option>
+        <option value="same_day">No dia, às 08:00</option>
+        <option value="day_before">Um dia antes, às 09:00</option>
+        <option value="before_start">30 minutos antes do início</option>
+      </select>
+      <p class="field-hint">O lembrete será enviado mesmo com o aplicativo fechado no Android. A opção de 30 minutos exige horário de início.</p>
+      <label for="task-repeat">Repetir</label>
+      <select id="task-repeat"><option value="">Não repetir</option><option value="daily">Todo dia</option><option value="weekly">Toda semana</option><option value="monthly">Todo mês</option></select>
+      <label for="task-subtasks">Subtarefas (uma por linha)</label>
+      <textarea id="task-subtasks" rows="3"></textarea>
+      <button class="save-button" type="submit">Salvar atividade</button>
+    </form>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
